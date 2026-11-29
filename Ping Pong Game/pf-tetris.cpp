@@ -438,17 +438,18 @@ int getFallDelay()
 // Returns false if it does not fit -> game over.
 bool spawnNewPiece()
 {
-    // TODO (YOUR LOGIC):
-    //   1. currentPiece = nextPiece;
-    //   2. copyPieceToShape(currentPiece);
-    //   3. pieceRow = START_ROW;  pieceCol = START_COL;
-    //   4. nextPiece = rand() % 7;
-    //   5. fallCounter = 0;  (bonus) holdUsed = false;
-    //   6. return canPlace(shape, pieceRow, pieceCol);
+    currentPiece = nextPiece;
+    copyPieceToShape(currentPiece);
 
-    return true; // TODO: replace with your result
+    pieceRow = START_ROW;
+    pieceCol = START_COL;
+
+    nextPiece = rand() % 7;
+    fallCounter = 0;
+    holdUsed = false;
+
+    return canPlace(shape, pieceRow, pieceCol);
 }
-
 // ============================================================================
 //  7. TODO (YOUR LOGIC) - SAVE AND CONTINUE  (Feature 8)
 // ============================================================================
