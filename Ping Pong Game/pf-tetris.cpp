@@ -387,13 +387,15 @@ void updateScoreAndLevel(int rowsCleared)
 // How many frames the piece waits before falling one row.
 int getFallDelay()
 {
-    // TODO (YOUR LOGIC):
-    //   level 1 -> 30, level 2 -> 25, level 3 -> 20 ... never below 5.
-    //   Use BASE_FALL_DELAY, SPEED_UP, MIN_FALL_DELAY and level.
+    int delay = BASE_FALL_DELAY - (level - 1) * SPEED_UP;
 
-    return BASE_FALL_DELAY; // TODO: replace with your formula
+    if (delay < MIN_FALL_DELAY)
+    {
+        return MIN_FALL_DELAY;
+    }
+
+    return delay;
 }
-
 // Takes nextPiece as the new falling piece and chooses a new nextPiece.
 // Returns true if the new piece fits at (START_ROW, START_COL).
 // Returns false if it does not fit -> game over.
