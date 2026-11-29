@@ -600,31 +600,63 @@ void updateMenu()
 }
 void updatePlaying()
 {
-    // TODO (YOUR LOGIC):
-    //   STEP 1 - react to the key. Use switch (pressedKey):
-    //         KEY_LEFT   -> moveLeft();
-    //         KEY_RIGHT  -> moveRight();
-    //         KEY_DOWN   -> moveDown();
-    //         KEY_UP     -> rotatePiece();
-    //         KEY_DROP   -> hardDrop();  then lock the piece (STEP 3)
-    //         KEY_HOLD   -> holdCurrentPiece();   (bonus)
-    //         KEY_ESCAPE -> saveGame(); gameState = MENU; return;
-    //
-    //   STEP 2 - gravity:
-    //         fallCounter++;
-    //         if fallCounter >= getFallDelay():
-    //             fallCounter = 0;
-    //             if moveDown() fails -> the piece must lock (STEP 3)
-    //
-    //   STEP 3 - when a piece locks (write this as one block, or better,
-    //            as your own small function):
-    //         lockPiece();
-    //         int cleared = clearLines();
-    //         updateScoreAndLevel(cleared);
-    //         if (!spawnNewPiece()) {
-    //             clearSaveFile();
-    //             gameState = GAME_OVER;
-    //         }
+    bool lockNow = false;
+
+    // first handle whatever key was pressed this frame
+    switch (pressedKey)
+    {
+    case KEY_LEFT:
+        moveLeft();
+        break;
+    case KEY_RIGHT:
+        moveRight();
+        break;
+    case KEY_DOWN:
+        moveDown();
+        break;
+    case KEY_UP:
+        rotatePiece();
+        break;
+    case KEY_DROP:
+        hardDrop();
+        lockNow = true; // already dropped to the bottom, so lock it right away
+        break;
+    case KEY_HOLD:
+        holdCurrentPiece();
+        break;
+    case KEY_ESCAPE:
+        saveGame();
+        gameState = MENU;
+        return; // leave right away so nothing else runs after switching to menu
+    }
+
+    // next do gravity, unless space already dropped and locked the piece
+    if (!lockNow)
+    {
+        fallCounter++;
+        if (fallCounter >= getFallDelay())
+        {
+            fallCounter = 0;
+            if (!moveDown())
+            {
+                lockNow = true; // couldn't go lower, time to lock
+            }
+        }
+    }
+
+    // lock the piece onto the board and set up the next one
+    if (lockNow)
+    {
+        lockPiece();
+        int cleared = clearLines();
+        updateScoreAndLevel(cleared);
+
+        if (!spawnNewPiece())
+        {
+            clearSaveFile();
+            gameState = GAME_OVER;
+        }
+    }
 }
 
 void updateGameOver()
