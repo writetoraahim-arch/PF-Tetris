@@ -346,10 +346,11 @@ void rotatePiece()
 // Space key: move the piece down as far as it can go, then lock it.
 void hardDrop()
 {
-    // TODO (YOUR LOGIC): keep calling moveDown() while it returns true,
-    //                    then the piece is locked (see updatePlaying).
+    while (moveDown())
+    {
+        // moveDown() moves the piece one row on each successful call.
+    }
 }
-
 // Copies the blocks of the falling piece into board[][].
 void lockPiece()
 {
