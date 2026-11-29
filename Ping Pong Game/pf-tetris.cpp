@@ -157,6 +157,43 @@ void updateGameOver();
 
 // Reads pieces.txt into the 3D array pieces[7][4][4].
 // Returns true if the file was read, false if the file is missing.
+// Reads pieces.txt into the 3D array pieces[7][4][4].
+// Returns true if the file was read, false if the file is missing.
+bool loadPieces()
+{
+    ifstream fin("pieces.txt");
+    if (!fin.is_open())
+    {
+        return false;
+    }
+
+    int count = 0;
+    if (!(fin >> count) || count != 7)
+    {
+        fin.close();
+        return false;
+    }
+
+    char ch;
+    for (int p = 0; p < 7; p++)
+    {
+        for (int r = 0; r < 4; r++)
+        {
+            for (int c = 0; c < 4; c++)
+            {
+                if (!(fin >> ch))
+                {
+                    fin.close();
+                    return false;
+                }
+                pieces[p][r][c] = ch;
+            }
+        }
+    }
+
+    fin.close();
+    return true;
+}
 
 
 
@@ -367,7 +404,7 @@ int clearLines()
             }
 
             cleared++;
-            
+
         }
         else
         {
@@ -424,17 +461,17 @@ bool spawnNewPiece()
 void saveGame()
 {
     ofstream fout("savegame.txt");
-    
-        fout << score << " " << lines << " " << level << endl;
-        fout << nextPiece << endl;
-        for (int r = 0;r < ROWS;r++)
+
+    fout << score << " " << lines << " " << level << endl;
+    fout << nextPiece << endl;
+    for (int r = 0;r < ROWS;r++)
+    {
+        for (int c = 0;c < COLS;c++)
         {
-            for (int c = 0;c < COLS;c++)
-            {
-                fout << board[r][c] << " ";
-            }
-            fout << endl;
+            fout << board[r][c] << " ";
         }
+        fout << endl;
+    }
     fout.close();
 }
 
@@ -445,7 +482,7 @@ bool loadGame()
     ifstream fin("savegame.txt");
     if (!fin.is_open())
     {
-         return false;
+        return false;
     }
     if (!(fin >> score))
     {
@@ -530,44 +567,98 @@ void updateGame()
 
 void updateMenu()
 {
-    // TODO (YOUR LOGIC):
-    //   - KEY_UP   : menuChoice goes up   (do not go above option 0)
-    //   - KEY_DOWN : menuChoice goes down (do not go below option 2)
-    //     (and set showNoSaveMsg = false when the player moves)
-    //   - KEY_ENTER: use switch (menuChoice):
-    //         OPT_NEW      -> startNewGame();
-    //         OPT_CONTINUE -> if (loadGame()) gameState = PLAYING;
-    //                         else showNoSaveMsg = true;   (stay in the menu)
-    //         OPT_EXIT     -> wantExit = true;
+    if (pressedKey == KEY_UP && menuChoice > 0)
+    {
+        menuChoice--;
+        showNoSaveMsg = false;
+    }
+    else if (pressedKey == KEY_DOWN && menuChoice < 2)
+    {
+        menuChoice++;
+        showNoSaveMsg = false;
+    }
+    else if (pressedKey == KEY_ENTER)
+    {
+        switch (menuChoice)
+        {
+        case OPT_NEW:
+            startNewGame();
+            break;
+        case OPT_CONTINUE:
+            if (loadGame())
+            {
+                gameState = PLAYING;
+            }
+            else
+            {
+                showNoSaveMsg = true;
+            }
+            break;
+        case OPT_EXIT:
+            wantExit = true;
+            break;
+        }
+    }
 }
-
 void updatePlaying()
 {
-    // TODO (YOUR LOGIC):
-    //   STEP 1 - react to the key. Use switch (pressedKey):
-    //         KEY_LEFT   -> moveLeft();
-    //         KEY_RIGHT  -> moveRight();
-    //         KEY_DOWN   -> moveDown();
-    //         KEY_UP     -> rotatePiece();
-    //         KEY_DROP   -> hardDrop();  then lock the piece (STEP 3)
-    //         KEY_HOLD   -> holdCurrentPiece();   (bonus)
-    //         KEY_ESCAPE -> saveGame(); gameState = MENU; return;
-    //
-    //   STEP 2 - gravity:
-    //         fallCounter++;
-    //         if fallCounter >= getFallDelay():
-    //             fallCounter = 0;
-    //             if moveDown() fails -> the piece must lock (STEP 3)
-    //
-    //   STEP 3 - when a piece locks (write this as one block, or better,
-    //            as your own small function):
-    //         lockPiece();
-    //         int cleared = clearLines();
-    //         updateScoreAndLevel(cleared);
-    //         if (!spawnNewPiece()) {
-    //             clearSaveFile();
-    //             gameState = GAME_OVER;
-    //         }
+    bool lockNow = false;
+
+    // first handle whatever key was pressed this frame
+    switch (pressedKey)
+    {
+    case KEY_LEFT:
+        moveLeft();
+        break;
+    case KEY_RIGHT:
+        moveRight();
+        break;
+    case KEY_DOWN:
+        moveDown();
+        break;
+    case KEY_UP:
+        rotatePiece();
+        break;
+    case KEY_DROP:
+        hardDrop();
+        lockNow = true; // already dropped to the bottom, so lock it right away
+        break;
+    case KEY_HOLD:
+        holdCurrentPiece();
+        break;
+    case KEY_ESCAPE:
+        saveGame();
+        gameState = MENU;
+        return; // leave right away so nothing else runs after switching to menu
+    }
+
+    // next do gravity, unless space already dropped and locked the piece
+    if (!lockNow)
+    {
+        fallCounter++;
+        if (fallCounter >= getFallDelay())
+        {
+            fallCounter = 0;
+            if (!moveDown())
+            {
+                lockNow = true; // couldn't go lower, time to lock
+            }
+        }
+    }
+
+    // lock the piece onto the board and set up the next one
+    if (lockNow)
+    {
+        lockPiece();
+        int cleared = clearLines();
+        updateScoreAndLevel(cleared);
+
+        if (!spawnNewPiece())
+        {
+            clearSaveFile();
+            gameState = GAME_OVER;
+        }
+    }
 }
 
 void updateGameOver()
