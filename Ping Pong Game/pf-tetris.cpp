@@ -157,6 +157,43 @@ void updateGameOver();
 
 // Reads pieces.txt into the 3D array pieces[7][4][4].
 // Returns true if the file was read, false if the file is missing.
+// Reads pieces.txt into the 3D array pieces[7][4][4].
+// Returns true if the file was read, false if the file is missing.
+bool loadPieces()
+{
+    ifstream fin("pieces.txt");
+    if (!fin.is_open())
+    {
+        return false;
+    }
+
+    int count = 0;
+    if (!(fin >> count) || count != 7)
+    {
+        fin.close();
+        return false;
+    }
+
+    char ch;
+    for (int p = 0; p < 7; p++)
+    {
+        for (int r = 0; r < 4; r++)
+        {
+            for (int c = 0; c < 4; c++)
+            {
+                if (!(fin >> ch))
+                {
+                    fin.close();
+                    return false;
+                }
+                pieces[p][r][c] = ch;
+            }
+        }
+    }
+
+    fin.close();
+    return true;
+}
 
 
 
@@ -367,7 +404,7 @@ int clearLines()
             }
 
             cleared++;
-            
+
         }
         else
         {
@@ -422,17 +459,17 @@ bool spawnNewPiece()
 void saveGame()
 {
     ofstream fout("savegame.txt");
-    
-        fout << score << " " << lines << " " << level << endl;
-        fout << nextPiece << endl;
-        for (int r = 0;r < ROWS;r++)
+
+    fout << score << " " << lines << " " << level << endl;
+    fout << nextPiece << endl;
+    for (int r = 0;r < ROWS;r++)
+    {
+        for (int c = 0;c < COLS;c++)
         {
-            for (int c = 0;c < COLS;c++)
-            {
-                fout << board[r][c] << " ";
-            }
-            fout << endl;
+            fout << board[r][c] << " ";
         }
+        fout << endl;
+    }
     fout.close();
 }
 
@@ -443,7 +480,7 @@ bool loadGame()
     ifstream fin("savegame.txt");
     if (!fin.is_open())
     {
-         return false;
+        return false;
     }
     if (!(fin >> score))
     {
@@ -528,38 +565,38 @@ void updateGame()
 
 void updateMenu()
 {
-        if (pressedKey == KEY_UP && menuChoice > 0)
+    if (pressedKey == KEY_UP && menuChoice > 0)
+    {
+        menuChoice--;
+        showNoSaveMsg = false;
+    }
+    else if (pressedKey == KEY_DOWN && menuChoice < 2)
+    {
+        menuChoice++;
+        showNoSaveMsg = false;
+    }
+    else if (pressedKey == KEY_ENTER)
+    {
+        switch (menuChoice)
         {
-            menuChoice--;
-            showNoSaveMsg = false;
-        }
-        else if (pressedKey == KEY_DOWN && menuChoice < 2)
-        {
-            menuChoice++;
-            showNoSaveMsg = false;
-        }
-        else if (pressedKey == KEY_ENTER)
-        {
-            switch (menuChoice)
+        case OPT_NEW:
+            startNewGame();
+            break;
+        case OPT_CONTINUE:
+            if (loadGame())
             {
-            case OPT_NEW:
-                startNewGame();
-                break;
-            case OPT_CONTINUE:
-                if (loadGame())
-                {
-                    gameState = PLAYING;
-                }
-                else
-                {
-                    showNoSaveMsg = true;
-                }
-                break;
-            case OPT_EXIT:
-                wantExit = true;
-                break;
+                gameState = PLAYING;
             }
+            else
+            {
+                showNoSaveMsg = true;
+            }
+            break;
+        case OPT_EXIT:
+            wantExit = true;
+            break;
         }
+    }
 }
 void updatePlaying()
 {
