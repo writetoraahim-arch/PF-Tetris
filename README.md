@@ -47,7 +47,7 @@ A Tetris game written in C++ with SFML 3, made for CS1002 Programming Fundamenta
 1. Install Visual Studio with the "Desktop development with C++" workload.
 2. Install SFML 3 and set it up following the official tutorial (this project uses the static libraries and the `SFML_STATIC` definition).
 3. Clone this repository: `https://github.com/writetoraahim-arch/PF-Tetris.git`
-4. Open `Ping Pong Game.slnx` in Visual Studio.
+4. Open `Tetris.slnx` in Visual Studio.
 5. Set the configuration to **Debug** and **x64**.
 6. If SFML is installed in a different folder, update the include and library paths in **Project > Properties**.
 7. Build and run with **F5**.
